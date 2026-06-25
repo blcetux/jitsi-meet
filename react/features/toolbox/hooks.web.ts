@@ -24,6 +24,7 @@ import { useFileSharingButton } from '../file-sharing/hooks.web';
 import { setGifMenuVisibility } from '../gifs/actions';
 import { isGifEnabled } from '../gifs/function.any';
 import InviteButton from '../invite/components/add-people-dialog/web/InviteButton';
+import { isDialOutEnabled } from '../invite/functions';
 import { registerShortcut, unregisterShortcut } from '../keyboard-shortcuts/actions';
 import { useKeyboardShortcutsButton } from '../keyboard-shortcuts/hooks';
 import NoiseSuppressionButton from '../noise-suppression/components/NoiseSuppressionButton';
@@ -262,12 +263,14 @@ function useHelpButton() {
 }
 
 /**
- * Hide invite button for breakout-rooms.
+ * Returns the invite button if it should be displayed. In breakout rooms only
+ * dial-out is supported, so the button is shown there only when dial-out is enabled.
  *
  * @returns {Object | undefined}
  */
 function useInviteButton() {
-    const visible = useSelector((state: IReduxState) => !isInBreakoutRoom(state));
+    const visible = useSelector((state: IReduxState) =>
+        !isInBreakoutRoom(state) || isDialOutEnabled(state));
 
     if (visible) {
         return invite;

@@ -19,6 +19,7 @@ import {
     getNormalizedRoomName,
     parseURIString
 } from '../base/util/uri';
+import { isInBreakoutRoom } from '../breakout-rooms/functions';
 import { isVpaasMeeting } from '../jaas/functions';
 import { getActiveSession } from '../recording/functions';
 
@@ -481,7 +482,7 @@ export function isAddPeopleEnabled(state: IReduxState): boolean {
 
     const hasToken = Boolean(state['features/base/jwt'].jwt || Boolean(peopleSearchTokenLocation));
 
-    return Boolean(hasToken && Boolean(peopleSearchUrl) && !isVpaasMeeting(state));
+    return Boolean(hasToken && Boolean(peopleSearchUrl) && !isVpaasMeeting(state) && !isInBreakoutRoom(state));
 }
 
 /**
@@ -505,7 +506,7 @@ export function isDialOutEnabled(state: IReduxState): boolean {
 export function isDialInEnabled(state: IReduxState): boolean {
     const { metadata } = state['features/base/conference'];
 
-    if (metadata?.dialinEnabled === false) {
+    if (metadata?.dialinEnabled === false || isInBreakoutRoom(state)) {
         return false;
     }
 
@@ -524,7 +525,8 @@ export function isDialInEnabled(state: IReduxState): boolean {
 export function isSipInviteEnabled(state: IReduxState): boolean {
     const { sipInviteUrl } = state['features/base/config'];
 
-    return isJwtFeatureEnabled(state, MEET_FEATURES.SIP_OUTBOUND_CALL, false) && Boolean(sipInviteUrl);
+    return isJwtFeatureEnabled(state, MEET_FEATURES.SIP_OUTBOUND_CALL, false) && Boolean(sipInviteUrl)
+        && !isInBreakoutRoom(state);
 }
 
 /**

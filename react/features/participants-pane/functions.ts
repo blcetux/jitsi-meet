@@ -26,6 +26,7 @@ import {
 import { normalizeAccents } from '../base/util/strings';
 import { BREAKOUT_ROOMS_RENAME_FEATURE } from '../breakout-rooms/constants';
 import { isInBreakoutRoom } from '../breakout-rooms/functions';
+import { isDialOutEnabled } from '../invite/functions';
 
 import { MEDIA_STATE, QUICK_ACTION_BUTTON, REDUCER_KEY } from './constants';
 
@@ -170,7 +171,9 @@ export const shouldRenderInviteButton = (state: IReduxState) => {
     const flagEnabled = getFeatureFlag(state, INVITE_ENABLED, true);
     const inBreakoutRoom = isInBreakoutRoom(state);
 
-    return flagEnabled && !disableInviteFunctions && !inBreakoutRoom;
+    // In breakout rooms only dial-out is supported, so keep the invite entry
+    // point available there when dial-out is enabled.
+    return flagEnabled && !disableInviteFunctions && (!inBreakoutRoom || isDialOutEnabled(state));
 };
 
 /**
